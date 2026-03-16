@@ -34,3 +34,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# local files
+*.gguf
+input.txt
+dependency-reduced-pom.xml
