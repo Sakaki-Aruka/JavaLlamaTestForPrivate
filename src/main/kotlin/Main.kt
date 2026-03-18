@@ -3,6 +3,7 @@ package online.aruka
 import de.kherud.llama.InferenceParameters
 import de.kherud.llama.LlamaModel
 import de.kherud.llama.ModelParameters
+import de.kherud.llama.args.MiroStat
 import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.io.path.absolutePathString
@@ -47,6 +48,7 @@ fun main(arg: Array<String>) {
         .setTemp(0f)
         .setCtxSize(3072)
         .disableLog()
+        .setMirostat(MiroStat.V2)
 
     val input: Path = (
             arg.firstOrNull { it.startsWith("--input=") }
@@ -75,24 +77,10 @@ fun main(arg: Array<String>) {
         """.trimIndent()
 
     val inferParams = InferenceParameters(prompt)
-        .setTemperature(0f)
+        .setTemperature(0.0f)
         .setStopStrings("\\nEnd", "\nEnd", "</s>", eot)
-        .setTopP(0.9f)
         .setRepeatPenalty(1.15f)
 
-    var lastOutputAt: Long = 0
-    val model = LlamaModel(modelParams)
-    for (output in model.generate(inferParams)) {
-        if (lastOutputAt != 0L && System.currentTimeMillis() - lastOutputAt > 10_000L) {
-            break
-        }
-        val text = output.text
-        print(text)
-        lastOutputAt = System.currentTimeMillis()
-    }
-
-    model.close()
-
-    println("finish")
+    println(LlamaModel(modelParams).use { it.complete(inferParams) })
     exitProcess(0)
 }
